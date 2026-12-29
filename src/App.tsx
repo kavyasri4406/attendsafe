@@ -23,7 +23,8 @@ export default function App() {
   const todayStr = today()
   const forecasts = useMemo(() => forecast(store.state, todayStr), [store.state, todayStr])
 
-  if (store.state.subjects.length === 0 && tab !== 'setup') {
+  const hasSubjects = store.state.subjects.length > 0
+  if (!hasSubjects && tab !== 'setup') {
     return (
       <Welcome
         onSetup={() => setTab('setup')}
@@ -42,13 +43,13 @@ export default function App() {
           <img src="/favicon.svg" alt="" width={28} height={28} />
           <span>AttendSafe</span>
         </div>
-        <nav className="tabs desktop-only">
+        {hasSubjects && <nav className="tabs desktop-only">
           {TABS.map((t) => (
             <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
               <span aria-hidden>{t.icon}</span> {t.label}
             </button>
           ))}
-        </nav>
+        </nav>}
       </header>
 
       <main>
@@ -58,14 +59,14 @@ export default function App() {
         {tab === 'setup' && <Setup store={store} onDone={() => setTab('dashboard')} />}
       </main>
 
-      <nav className="bottom-nav mobile-only">
+      {hasSubjects && <nav className="bottom-nav mobile-only">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
             <span aria-hidden className="nav-icon">{t.icon}</span>
             <span>{t.label}</span>
           </button>
         ))}
-      </nav>
+      </nav>}
     </div>
   )
 }
