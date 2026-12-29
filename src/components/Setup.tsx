@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { State, Subject } from '../lib/attendance'
 import { formatDate, WEEKDAYS } from '../lib/dates'
+import NumberField from './NumberField'
 import { COLORS, demoState, emptyState, newId, type AppStore } from '../lib/store'
 
 export default function Setup({ store, onDone }: { store: AppStore; onDone: () => void }) {
@@ -60,7 +61,8 @@ export default function Setup({ store, onDone }: { store: AppStore; onDone: () =
     }
   }
 
-  const ready = state.subjects.length > 0 && state.timetable.some((d) => d.length > 0)
+  const badCounts = state.subjects.filter((s) => s.attended > s.total)
+  const ready = state.subjects.length > 0 && state.timetable.some((d) => d.length > 0) && badCounts.length === 0
 
   return (
     <div className="setup">
@@ -85,16 +87,14 @@ export default function Setup({ store, onDone }: { store: AppStore; onDone: () =
                     </td>
                     <td><input value={s.name} onChange={(e) => editSubject(s.id, { name: e.target.value })} aria-label="Subject name" /></td>
                     <td>
-                      <input type="number" min={0} value={s.attended} aria-label={`${s.name} classes attended`}
-                        onChange={(e) => editSubject(s.id, { attended: Math.max(0, Number(e.target.value) || 0) })} />
+                      <NumberField value={s.attended} aria-label={`${s.name} classes attended`} onChange={(n) => editSubject(s.id, { attended: n ?? 0 })} />
                     </td>
                     <td>
-                      <input type="number" min={0} value={s.total} aria-label={`${s.name} classes held`}
-                        onChange={(e) => editSubject(s.id, { total: Math.max(0, Number(e.target.value) || 0) })} />
+                      <NumberField value={s.total} aria-label={`${s.name} classes held`} onChange={(n) => editSubject(s.id, { total: n ?? 0 })} />
                     </td>
                     <td>
-                      <input type="number" min={1} max={100} placeholder={String(state.settings.required)} value={s.required ?? ''} aria-label={`${s.name} required percent`}
-                        onChange={(e) => editSubject(s.id, { required: e.target.value ? Math.min(100, Math.max(1, Number(e.target.value))) : undefined })} />
+                      <NumberField value={s.required} min={1} max={100} allowEmpty placeholder={String(state.settings.required)} aria-label={`${s.name} required percent`}
+                        onChange={(n) => editSubject(s.id, { required: n })} />
                     </td>
                     <td><button className="link danger" onClick={() => confirm(`Remove ${s.name}?`) && removeSubject(s.id)}>Remove</button></td>
                   </tr>
@@ -103,7 +103,7 @@ export default function Setup({ store, onDone }: { store: AppStore; onDone: () =
             </table>
           </div>
         )}
-        {state.subjects.some((s) => s.attended > s.total) && <p className="danger small">Attended can't be more than classes held.</p>}
+        {badCounts.length > 0 && <p className="danger small">⚠️ {badCounts.map((s) => s.name).join(', ')}: classes attended can't be more than classes held.</p>}
         <form className="row" onSubmit={(e) => { e.preventDefault(); addSubject() }}>
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Add a subject, e.g. Operating Systems" className="grow" />
           <button className="primary" disabled={!newName.trim()}>Add</button>
@@ -143,8 +143,8 @@ export default function Setup({ store, onDone }: { store: AppStore; onDone: () =
         <div className="row">
           <label>
             Required attendance %
-            <input type="number" min={1} max={100} value={state.settings.required}
-              onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, required: Math.min(100, Math.max(1, Number(e.target.value) || 75)) } }))} />
+            <NumberField value={state.settings.required} min={1} max={100}
+              onChange={(n) => n !== undefined && update((s) => ({ ...s, settings: { ...s.settings, required: n } }))} />
           </label>
           <label>
             Last day of classes
@@ -189,7 +189,7 @@ export default function Setup({ store, onDone }: { store: AppStore; onDone: () =
       </section>
 
       <div className="row end sticky-done">
-        <button className="primary big" onClick={onDone} disabled={!ready}>{ready ? 'Done, show my status' : 'Add subjects and a timetable'}</button>
+        <button className="primary big" onClick={onDone} disabled={!ready}>{ready ? 'Done, show my status' : badCounts.length ? 'Fix attended vs held first' : 'Add subjects and a timetable'}</button>
       </div>
     </div>
   )
