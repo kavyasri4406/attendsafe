@@ -1,5 +1,7 @@
 # AttendSafe
 
+**🔗 Live app: [attendsafe.onrender.com](https://attendsafe.onrender.com)**. Click "Try with sample data" to explore, or set up your own subjects in a minute.
+
 **Know exactly how many classes you can skip and still stay above 75%.**
 
 Most colleges in India need 75% attendance per subject. Students usually work out "can I skip tomorrow?" in their heads or in a messy spreadsheet. AttendSafe works it out exactly, from your real timetable, for every day until the semester ends.
